@@ -1,0 +1,87 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "xp-x86",
+      "displayName": "Windows XP SP3 x86 (v141_xp + Ninja, release)",
+      "description": "The only distributable configuration. Requires an x86_xp developer environment and Ninja on PATH. Run scripts/build-xp.ps1 to set both up.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/.build/xp-x86",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-xp-x86.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "DISKRECO_DEV_BUILD": "OFF",
+        "DISKRECO_ALLOW_NON_XP": "OFF",
+        "DISKRECO_WARNINGS_AS_ERRORS": "OFF",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "xp-x86-debug",
+      "displayName": "Windows XP SP3 x86 (v141_xp + Ninja, debug)",
+      "description": "Debug build of the XP configuration; still requires the v141_xp toolset.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/.build/xp-x86-debug",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-xp-x86.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DISKRECO_DEV_BUILD": "OFF",
+        "DISKRECO_ALLOW_NON_XP": "OFF",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "dev-x86",
+      "displayName": "Development x86 (modern toolset; NOT XP-compatible)",
+      "description": "For unit tests and daily development only. Never distribute these binaries.",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "Win32",
+      "toolset": "v143",
+      "binaryDir": "${sourceDir}/.build/dev-x86",
+      "cacheVariables": {
+        "DISKRECO_DEV_BUILD": "ON",
+        "DISKRECO_ALLOW_NON_XP": "ON",
+        "DISKRECO_WARNINGS_AS_ERRORS": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "xp-x86",
+      "configurePreset": "xp-x86",
+      "configuration": "Release"
+    },
+    {
+      "name": "xp-x86-debug",
+      "configurePreset": "xp-x86-debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "dev-x86",
+      "configurePreset": "dev-x86",
+      "configuration": "Debug"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "xp-x86",
+      "configurePreset": "xp-x86",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "dev-x86",
+      "configurePreset": "dev-x86",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

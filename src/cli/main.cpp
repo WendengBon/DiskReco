@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 DiskReco contributors
+
+#include "cli/args.h"
+#include "cli/commands.h"
+#include "platform/console.h"
+#include "platform/utf.h"
+
+int wmain(int argc, wchar_t** argv) {
+    diskreco::cli::Options options;
+    std::string error;
+    if (!diskreco::cli::parse_command_line(argc, argv, options, error)) {
+        diskreco::console::write_err_utf8("error: " + error + "\n\n");
+        diskreco::console::write_err_utf8(diskreco::cli::usage_text());
+        return 2;
+    }
+    if (options.help) {
+        diskreco::console::write_out_utf8(diskreco::cli::usage_text());
+        return 0;
+    }
+    if (options.version) {
+        diskreco::console::write_out_utf8(diskreco::cli::version_text());
+        return 0;
+    }
+    return diskreco::cli::run(options);
+}

@@ -1,0 +1,43 @@
+# Build trees (CMake presets write here)
+/.build/
+/out/
+/install/
+/package/
+
+# CMake / compiler noise
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CMakeUserPresets.json
+*.ninja
+.ninja_deps
+.ninja_log
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+*.res
+*.tlog
+*.log
+
+# IDE / editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+compile_flags.txt
+
+# Test artifacts
+/tests/artifacts/
+/tests/images/generated/
+__pycache__/
+*.pyc
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store

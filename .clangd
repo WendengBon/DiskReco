@@ -1,0 +1,21 @@
+# clangd is a development convenience only; the authoritative build is CMake.
+# Point it at the XP build tree so editor diagnostics use the same flags
+# (including _WIN32_WINNT=0x0501) as the shipped x86 build.
+CompileFlags:
+  CompilationDatabase: .build/xp-x86
+  Add:
+    - -D_WIN32_WINNT=0x0501
+    - -DWINVER=0x0501
+    - -DUNICODE
+    - -D_UNICODE
+    - -DNOMINMAX
+    - -DWIN32_LEAN_AND_MEAN
+
+Diagnostics:
+  UnusedIncludes: None
+  MissingIncludes: None
+
+InlayHints:
+  Enabled: Yes
+  ParameterNames: Yes
+  DeducedTypes: Yes

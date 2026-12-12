@@ -1,2 +1,19 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalize text files to LF in the repository.
+* text=auto eol=lf
+
+# Windows-only script and build files are easier to inspect with CRLF
+# when checked out on Windows.
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+*.rc    text eol=crlf
+
+# Binary test images must never be normalized or diffed as text.
+*.img   binary
+*.dd    binary
+*.raw   binary
+*.vhd   binary
+*.bin   binary
+
+# Keep license text byte-exact; see docs/LEGAL_COMPLIANCE.md.
+LICENSE text eol=lf -diff

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Modern-host build and test. This intentionally does NOT verify Windows XP
+# compatibility: the v141_xp toolset and a real XP machine are required for that.
+# See docs/BUILD.md and docs/xp-smoke-test.md.
+
+name: dev-check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-2022
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Configure (development build)
+        run: cmake --preset dev-x86
+
+      - name: Build
+        run: cmake --build --preset dev-x86
+
+      - name: Run unit and image tests
+        run: ctest --preset dev-x86
+
+      - name: Verify committed fixtures are reproducible
+        shell: pwsh
+        run: |
+          python tests/images/make_fixtures.py
+          git diff --exit-code -- tests/images
+
+      - name: XP API surface scan
+        shell: pwsh
+        run: ./scripts/check-xp-compat.ps1
+
+      - name: License guard
+        shell: pwsh
+        run: ./scripts/check-licenses.ps1
