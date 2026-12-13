@@ -124,9 +124,13 @@ DiskReco 的设计边界：
 ## 5. 构建约定（唯一可分发配置）
 
 - 目标平台：**Windows XP SP3 x86 及以上**，32 位。
-- 唯一可分发构建：`xp-x86` 预设，**Ninja + v141_xp（MSVC 19.16）+ 静态 CRT (/MT)**。
-- 链接器必须保持 `/SUBSYSTEM:CONSOLE,5.01`。
-- 必须保持 `_WIN32_WINNT=0x0501`、`WINVER=0x0501`、`UNICODE`。
+- 可分发构建：
+  - 主配置 `xp-x86`：**Ninja + v141 编译器（14.16）+ Windows SDK 7.1A + 静态 UCRT**；
+  - 等价回退 `xp-x86-vs`：MSBuild `v141_xp` 平台工具集。
+  两者都必须保持 `/MT`、`/SUBSYSTEM:CONSOLE,5.01`、`_WIN32_WINNT=0x0501`。
+- VS2022 的 `vcvarsall.bat` 不支持 `x86_xp`；XP 环境由
+  `scripts/build-xp.ps1` 通过 `x86 -vcvars_ver=14.16` + SDK 7.1A/UCRT 的
+  `INCLUDE`/`LIB` 组合建立。不要照着旧文档使用 `x86_xp`。
 - 不得把工具集“升级到 v143 以便集成”后仍称为 XP 构建。`dev-x86` 预设
   （VS 2022 / v143）只用于本机单元测试，产物名为 `diskreco_dev.exe`，**永不发布**。
 - XP 构建的 CMake 配置会拒绝非 19.16 编译器；不要绕过该检查。

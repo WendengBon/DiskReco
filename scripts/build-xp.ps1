@@ -1,8 +1,17 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 DiskReco contributors
 #
-# Build the only distributable configuration: Windows XP SP3 x86 with v141_xp.
-# Run from anywhere; the script locates Visual Studio and Ninja itself.
+# Build the only distributable configuration: Windows XP SP3 x86.
+#
+# Visual Studio 2022's vcvarsall.bat does NOT accept "x86_xp".  The XP toolset
+# is selected by combining:
+#   * v141 compiler (14.16) via  vcvarsall x86 -vcvars_ver=14.16
+#   * Windows SDK 7.1A headers/libs
+#   * the static UCRT from Windows 10 SDK 10.0.10240.0
+#   * _USING_V110_SDK71_ and /SUBSYSTEM:CONSOLE,5.01
+#
+# scripts/build-xp.ps1 performs all of that and locates Ninja, which ships with
+# Visual Studio's CMake component.
 
 [CmdletBinding()]
 param(
@@ -24,6 +33,7 @@ function Fail([string]$message) {
     exit 1
 }
 
+# --- Visual Studio + v141 -------------------------------------------------
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 if (-not (Test-Path $vswhere)) {
     Fail "vswhere.exe not found. Install Visual Studio 2022 with Desktop C++."
@@ -32,7 +42,7 @@ if (-not (Test-Path $vswhere)) {
 $instances = & $vswhere -all -products * -format json | ConvertFrom-Json
 $selected = $null
 $vcvars = $null
-$toolset = $null
+$toolsetDir = $null
 
 foreach ($instance in $instances) {
     $candidateVcvars = Join-Path $instance.installationPath 'VC\Auxiliary\Build\vcvarsall.bat'
@@ -49,14 +59,14 @@ foreach ($instance in $instances) {
     if ($null -ne $v141) {
         $selected = $instance
         $vcvars = $candidateVcvars
-        $toolset = $v141.Name
+        $toolsetDir = $v141.FullName
         break
     }
 }
 
 if ($null -eq $selected) {
     Fail @"
-The v141_xp toolset was not found in any Visual Studio installation.
+The v141 toolset was not found in any Visual Studio installation.
 
 Install it from the Visual Studio Installer:
   Modify -> Individual components -> search for "XP"
@@ -66,23 +76,75 @@ Then re-run this script. Do NOT build a release with v143 and call it XP-compati
 "@
 }
 
+# --- Windows SDK 7.1A (Win32 headers/import libs for XP) -------------------
+$sdk71aCandidates = @(
+    (Join-Path ${env:ProgramFiles(x86)} 'Microsoft SDKs\Windows\v7.1A'),
+    (Join-Path $env:ProgramFiles 'Microsoft SDKs\Windows\v7.1A')
+)
+$sdk71a = $sdk71aCandidates | Where-Object { Test-Path (Join-Path $_ 'Include\windows.h') } |
+    Select-Object -First 1
+if ($null -eq $sdk71a) {
+    Fail @"
+Windows SDK 7.1A was not found.
+
+It is installed by the Visual Studio component:
+  "C++ Windows XP Support for VS 2017 (v141) tools [Deprecated]"
+or by the legacy "Microsoft Windows SDK for Windows 7 and .NET Framework 4".
+
+Expected location: C:\Program Files (x86)\Microsoft SDKs\Windows\v7.1A
+"@
+}
+
+# --- Static UCRT used by the XP toolset -----------------------------------
+# Microsoft.Cpp.Common.props hardcodes 10.0.10240.0 for the 7.1A toolset.
+$kitsRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10'
+$ucrtVersion = '10.0.10240.0'
+$ucrtInc = Join-Path $kitsRoot "Include\$ucrtVersion\ucrt"
+$ucrtLib = Join-Path $kitsRoot "Lib\$ucrtVersion\ucrt\x86"
+if (-not (Test-Path (Join-Path $ucrtInc 'corecrt.h')) -or
+    -not (Test-Path (Join-Path $ucrtLib 'libucrt.lib'))) {
+    Fail @"
+The static UCRT from Windows 10 SDK $ucrtVersion was not found:
+  $ucrtInc
+  $ucrtLib
+
+Install the "Windows 10 SDK (10.0.10240.0)" individual component (or a newer
+SDK and adjust the version in scripts/build-xp.ps1), then re-run.
+"@
+}
+
+# --- Ninja ----------------------------------------------------------------
 $ninja = Get-Command ninja -ErrorAction SilentlyContinue
 if ($null -eq $ninja) {
     $candidates = @(
         (Join-Path $selected.installationPath 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe'),
-        (Join-Path ${env:ProgramFiles} 'Ninja\ninja.exe')
+        (Join-Path ${env:ProgramFiles} 'Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe'),
+        (Join-Path ${env:ProgramFiles} 'Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe')
     )
     foreach ($candidate in $candidates) {
         if (Test-Path $candidate) {
             $ninja = Get-Item $candidate
-            $env:PATH = (Split-Path $candidate) + ';' + $env:PATH
             break
         }
     }
 }
 if ($null -eq $ninja) {
-    Fail "Ninja was not found. Add ninja.exe to PATH or install the VS CMake tools component."
+    Fail @"
+Ninja was not found.
+
+It is normally bundled with Visual Studio at:
+  ...\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe
+
+Either install the "C++ CMake tools for Windows" component, or install Ninja
+separately (for example: pip install ninja) and add it to PATH.
+"@
 }
+$ninjaPath = if ($ninja -is [System.Management.Automation.CommandInfo]) {
+    $ninja.Source
+} else {
+    $ninja.FullName
+}
+$ninjaDir = Split-Path $ninjaPath
 
 if ($Clean -and (Test-Path $buildDir)) {
     Write-Host "Removing $buildDir"
@@ -90,13 +152,20 @@ if ($Clean -and (Test-Path $buildDir)) {
 }
 
 Write-Host "Visual Studio : $($selected.installationPath)"
-Write-Host "v141_xp       : $toolset"
-Write-Host "Ninja         : $($ninja.Source)"
+Write-Host "v141 toolset  : $toolsetDir"
+Write-Host "Windows SDK   : $sdk71a"
+Write-Host "UCRT          : $ucrtVersion"
+Write-Host "Ninja         : $ninjaPath"
 Write-Host "Preset        : $preset ($Configuration)"
 Write-Host ""
 
+# Keep PATH set before vcvarsall; %PATH% expands before "call" otherwise.
 $commands = @(
-    "call `"$vcvars`" x86_xp",
+    "set `"PATH=$ninjaDir;%PATH%`"",
+    "call `"$vcvars`" x86 -vcvars_ver=14.16",
+    "set `"INCLUDE=$toolsetDir\include;$ucrtInc;$sdk71a\Include`"",
+    "set `"LIB=$toolsetDir\lib\x86;$ucrtLib;$sdk71a\Lib`"",
+    "set `"WindowsSdkDir_71A=$sdk71a\`"",
     "cmake --preset $preset",
     "cmake --build --preset $preset"
 )

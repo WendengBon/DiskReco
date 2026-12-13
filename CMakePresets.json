@@ -8,8 +8,8 @@
   "configurePresets": [
     {
       "name": "xp-x86",
-      "displayName": "Windows XP SP3 x86 (v141_xp + Ninja, release)",
-      "description": "The only distributable configuration. Requires an x86_xp developer environment and Ninja on PATH. Run scripts/build-xp.ps1 to set both up.",
+      "displayName": "Windows XP SP3 x86 (v141 + Ninja, release)",
+      "description": "Primary distributable configuration. scripts/build-xp.ps1 sets up the v141 + SDK 7.1A + static UCRT environment and locates Ninja.",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/.build/xp-x86",
       "toolchainFile": "${sourceDir}/cmake/toolchain-xp-x86.cmake",
@@ -23,13 +23,27 @@
     },
     {
       "name": "xp-x86-debug",
-      "displayName": "Windows XP SP3 x86 (v141_xp + Ninja, debug)",
-      "description": "Debug build of the XP configuration; still requires the v141_xp toolset.",
+      "displayName": "Windows XP SP3 x86 (v141 + Ninja, debug)",
+      "description": "Debug build of the XP configuration; use scripts/build-xp.ps1 -Configuration Debug.",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/.build/xp-x86-debug",
       "toolchainFile": "${sourceDir}/cmake/toolchain-xp-x86.cmake",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
+        "DISKRECO_DEV_BUILD": "OFF",
+        "DISKRECO_ALLOW_NON_XP": "OFF",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "xp-x86-vs",
+      "displayName": "Windows XP SP3 x86 (MSBuild v141_xp fallback)",
+      "description": "Fallback when Ninja/CMake cannot be given the SDK 7.1A environment. Uses the registered v141_xp platform toolset.",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "Win32",
+      "toolset": "v141_xp",
+      "binaryDir": "${sourceDir}/.build/xp-x86-vs",
+      "cacheVariables": {
         "DISKRECO_DEV_BUILD": "OFF",
         "DISKRECO_ALLOW_NON_XP": "OFF",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
@@ -62,6 +76,11 @@
       "configuration": "Debug"
     },
     {
+      "name": "xp-x86-vs",
+      "configurePreset": "xp-x86-vs",
+      "configuration": "Release"
+    },
+    {
       "name": "dev-x86",
       "configurePreset": "dev-x86",
       "configuration": "Debug"
@@ -71,6 +90,14 @@
     {
       "name": "xp-x86",
       "configurePreset": "xp-x86",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "xp-x86-vs",
+      "configurePreset": "xp-x86-vs",
+      "configuration": "Release",
       "output": {
         "outputOnFailure": true
       }

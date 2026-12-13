@@ -47,15 +47,23 @@
 
 ## 构建
 
-唯一可分发配置是 `xp-x86`：**Ninja + v141_xp（MSVC 19.16）+ 静态 CRT (/MT)**，
-链接 `/SUBSYSTEM:CONSOLE,5.01`，定义 `_WIN32_WINNT=0x0501`。
+唯一可分发配置是 `xp-x86`：**Ninja + v141（14.16）+ Windows SDK 7.1A + 静态 UCRT**，
+链接 `/SUBSYSTEM:CONSOLE,5.01`，定义 `_WIN32_WINNT=0x0501`。`xp-x86-vs` 是等价的
+MSBuild `v141_xp` 回退配置。
 
-```bat
-:: 在 “x86_xp Native Tools Command Prompt” 中（或使用 scripts/build-xp.ps1）
-cmake --preset xp-x86
-cmake --build --preset xp-x86
-ctest --preset xp-x86
+```powershell
+# 自动定位 VS/Ninja/SDK 7.1A/UCRT，配置、构建并跑单元测试
+.\scripts\build-xp.ps1
+
+# 或者使用 MSBuild v141_xp 回退配置
+cmake --preset xp-x86-vs
+cmake --build --preset xp-x86-vs
+ctest --preset xp-x86-vs
 ```
+
+> VS2022 的 `vcvarsall.bat` **不支持 `x86_xp`**；XP 目标是“v141 编译器 + SDK 7.1A +
+> 静态 UCRT + `/SUBSYSTEM:5.01`”的组合，构建脚本已处理。Ninja 通常已随 VS 的 CMake
+> 组件安装在 `...\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe`。
 
 本机没有 v141_xp 时，只能用开发预设运行测试（产物为 `diskreco_dev.exe`，**不可发布**）：
 
@@ -65,7 +73,7 @@ cmake --build --preset dev-x86
 ctest --preset dev-x86
 ```
 
-详细前置组件、常见错误与 `clangd`/`compile_commands.json` 配置见
+详细前置组件、手动环境与常见错误的处理见
 [`docs/BUILD.md`](docs/BUILD.md)。XP 虚拟机冒烟步骤见
 [`docs/xp-smoke-test.md`](docs/xp-smoke-test.md)。
 

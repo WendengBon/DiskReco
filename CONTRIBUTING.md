@@ -21,7 +21,8 @@ Signed-off-by: Your Name <you@example.com>
 
 ## 2. 开发环境与构建
 
-- 发布构建：`xp-x86`（Ninja + v141_xp + `/MT` + `5.01` 子系统），见
+- 发布构建：`xp-x86`（Ninja + v141 14.16 + Windows SDK 7.1A + 静态 UCRT + `/MT` +
+  `5.01` 子系统），或等价的 `xp-x86-vs`（MSBuild `v141_xp`）；见
   [`docs/BUILD.md`](docs/BUILD.md)。
 - 日常测试：`dev-x86`（VS 2022 / v143），产物为 `diskreco_dev.exe`，不可发布。
 - 提交前至少运行：

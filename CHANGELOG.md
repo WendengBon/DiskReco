@@ -11,8 +11,9 @@ validation and the XP SP3 smoke test are still required.
 
 ### Added
 
-- Windows XP SP3 x86 build configuration (`xp-x86`: Ninja + v141_xp, `/MT`,
-  `/SUBSYSTEM:CONSOLE,5.01`, `_WIN32_WINNT=0x0501`).
+- Windows XP SP3 x86 build configuration (`xp-x86`: Ninja + v141 14.16 + Windows
+  SDK 7.1A + static UCRT, `/MT`, `/SUBSYSTEM:CONSOLE,5.01`, `_WIN32_WINNT=0x0501`),
+  plus an equivalent MSBuild `v141_xp` fallback (`xp-x86-vs`).
 - Read-only disk layer for image files and `\\.\PhysicalDriveN` with sector-aligned
   bounce reads.
 - MBR primary partition parsing and EBR extended-partition chain walking.
