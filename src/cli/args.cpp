@@ -68,6 +68,7 @@ std::string usage_text() {
         "Source:\n"
         "  A disk image file, or a raw device such as \\\\.\\PhysicalDrive0.\n"
         "  Raw devices require administrator rights; image files do not.\n"
+        "  For a physical drive, right-click DiskReco and choose 'Run as administrator'.\n"
         "\n"
         "Options:\n"
         "  --partition <n>       Use MBR partition n (1-based)\n"

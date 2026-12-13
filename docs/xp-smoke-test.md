@@ -9,7 +9,8 @@
 ## 0. 准备
 
 - [ ] Windows XP SP3 x86，已安装所有可用更新（仍不代表安全支持）。
-- [ ] 管理员账户；UAC 不存在于 XP，但发布版 manifest 在其他系统上会请求提权。
+- [ ] 管理员账户（读取物理盘需要；镜像文件不需要）。所有构建均为 `asInvoker`，
+      不会在启动时强制弹 UAC。
 - [ ] 第二块磁盘/分区用于输出（不要输出到源盘）。
 - [ ] 将发布包复制到 XP：`diskreco.exe`、`LICENSE`、`README.md`、`SECURITY.md`、
       `docs/PROJECT_SIGNALS.md`、`docs/LEGAL_COMPLIANCE.md`、`docs/BUILD.md`、

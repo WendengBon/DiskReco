@@ -81,4 +81,8 @@ bool parse_file_record(const uint8_t* raw, size_t length, uint32_t sector_size,
 // True if `raw` starts with the FILE magic (before fixups).
 bool looks_like_file_record(const uint8_t* raw, size_t length);
 
+// True if the whole buffer is zero. NTFS preallocates MFT slots as zeroed
+// records; these are unallocated space, not corruption.
+bool is_zeroed_slot(const uint8_t* raw, size_t length);
+
 }  // namespace diskreco::ntfs

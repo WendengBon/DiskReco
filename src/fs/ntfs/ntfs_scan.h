@@ -43,6 +43,7 @@ struct ScanStats {
     uint64_t records_in_use = 0;
     uint64_t records_deleted = 0;
     uint64_t corrupt_records = 0;
+    uint64_t empty_slots = 0;  // zeroed, unallocated/preallocated MFT slots
     uint64_t extension_records = 0;
     uint64_t entries_reported = 0;
     bool cancelled = false;

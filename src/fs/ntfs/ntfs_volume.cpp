@@ -177,7 +177,11 @@ bool Volume::open(BlockReader& reader, Volume& out, std::string& error) {
     return true;
 }
 
-bool Volume::read_record(uint64_t index, FileRecord& out, std::string& error) const {
+bool Volume::read_record(uint64_t index, FileRecord& out, std::string& error,
+                         bool* is_empty_slot) const {
+    if (is_empty_slot != nullptr) {
+        *is_empty_slot = false;
+    }
     if (index >= record_count_) {
         error = "MFT record index out of range";
         return false;
@@ -191,6 +195,9 @@ bool Volume::read_record(uint64_t index, FileRecord& out, std::string& error) co
     if (!read_runs(*reader_, mft_runs_, boot_.cluster_size(), mft_size_, offset,
                    record_size_, raw, error)) {
         return false;
+    }
+    if (is_empty_slot != nullptr) {
+        *is_empty_slot = is_zeroed_slot(raw.data(), raw.size());
     }
     return parse_file_record(raw.data(), raw.size(), boot_.bytes_per_sector, index,
                              out, error);

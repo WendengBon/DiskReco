@@ -29,7 +29,11 @@ public:
     const std::vector<Run>& mft_runs() const { return mft_runs_; }
     const std::vector<std::string>& warnings() const { return warnings_; }
 
-    bool read_record(uint64_t index, FileRecord& out, std::string& error) const;
+    // When is_empty_slot is non-null it is set to true if the on-disk record is
+    // entirely zero (an unallocated/preallocated MFT slot), as opposed to a
+    // record that starts with FILE magic but fails validation (real corruption).
+    bool read_record(uint64_t index, FileRecord& out, std::string& error,
+                     bool* is_empty_slot = nullptr) const;
 
     // Reads a byte range from a $DATA stream, zero-filling sparse runs.
     bool read_stream(const DataStream& stream, uint64_t offset, size_t length,

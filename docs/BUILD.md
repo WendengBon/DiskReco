@@ -166,10 +166,10 @@ ctest --preset dev-x86
 .build/dev-x86/Debug/diskreco_tests.exe
 ```
 
-`diskreco_dev.exe` 会打印 “development build - not XP-compatible”，不请求管理员权限。
-镜像级 CLI 测试只在 `dev-x86` 下注册；XP 构建的 CLI 带
-`requireAdministrator` manifest，非提权 CTest 无法启动它，因此 XP 配置只跑单元测试，
-其余按 [`docs/xp-smoke-test.md`](xp-smoke-test.md) 手工验证。
+所有构建均为 `asInvoker`，启动时不会请求管理员权限；`diskreco_dev.exe` 会打印
+“development build - not XP-compatible”。镜像级 CLI 测试在所有配置下注册，
+XP 发布二进制同样接受测试；物理盘行为仍需按
+[`docs/xp-smoke-test.md`](xp-smoke-test.md) 做真机验证。
 
 ---
 
@@ -268,10 +268,11 @@ Ninja 已随 VS CMake 组件提供；确认路径
 
 当前不是 v141 环境。运行 `scripts/build-xp.ps1`；不要修改检查来绕过。
 
-**`diskreco.exe` 在 Windows 10/11 上双击提示需要管理员权限**
+**`diskreco.exe` 在 Windows 10/11 上双击后窗口一闪而过**
 
-这是发布版的 `requireAdministrator` manifest，符合设计。镜像级测试用
-`diskreco_dev.exe`；XP 发布版按冒烟清单测试。
+不带参数启动时程序会打印帮助并等待按键；如果仍然看不到窗口，请从命令行运行
+`diskreco.exe --help` 检查输出。只有读取 `\\.\PhysicalDriveN` 才需要右键
+"以管理员身份运行"，镜像文件无需提权。
 
 **测试在 `dev-x86` 通过，但 XP 上崩溃**
 

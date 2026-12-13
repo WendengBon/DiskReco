@@ -120,8 +120,9 @@ diskreco carve --partition 2 --output E:\carved --max-file-size 64M disk.img
 | `--max-files <n>` | 最多雕刻文件数 |
 | `--max-file-size <n>` | 单个雕刻文件上限（支持 K/M/G，默认 256M） |
 
-物理驱动器需要管理员权限。发布版可执行文件的 manifest 请求
-`requireAdministrator`；开发构建不请求提权，以便对镜像做测试。
+镜像文件无需提权，双击即可运行。读取物理驱动器需要管理员权限：右键
+`diskreco.exe` 选择"以管理员身份运行"即可；所有构建均为 `asInvoker`，
+不会在启动时强制弹出 UAC。无参数启动时程序会显示帮助并等待按键。
 
 `recover` 会拒绝把输出写到正在读取的同一块物理磁盘（通过
 `IOCTL_STORAGE_GET_DEVICE_NUMBER` 比对）。该检查在创建输出目录之前完成，因此拒绝时

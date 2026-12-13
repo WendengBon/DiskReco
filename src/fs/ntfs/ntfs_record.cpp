@@ -121,6 +121,18 @@ bool looks_like_file_record(const uint8_t* raw, size_t length) {
            bytes::le32(raw) == kFileRecordMagic;
 }
 
+bool is_zeroed_slot(const uint8_t* raw, size_t length) {
+    if (raw == nullptr) {
+        return false;
+    }
+    for (size_t i = 0; i < length; ++i) {
+        if (raw[i] != 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool apply_update_sequence(uint8_t* record, size_t length, uint32_t sector_size,
                            std::string& error) {
     if (record == nullptr || length < kRecordHeaderSize) {

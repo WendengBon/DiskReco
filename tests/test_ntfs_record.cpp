@@ -158,3 +158,19 @@ TEST(ntfs_record_rejects_wrong_magic) {
     std::string error;
     CHECK(!ntfs::parse_file_record(raw.data(), raw.size(), 512, 0, record, error));
 }
+
+TEST(ntfs_zeroed_slot_is_empty_not_corrupt) {
+    const std::vector<uint8_t> zeroed(1024, 0);
+    CHECK(ntfs::is_zeroed_slot(zeroed.data(), zeroed.size()));
+    CHECK(!ntfs::looks_like_file_record(zeroed.data(), zeroed.size()));
+
+    std::vector<uint8_t> real = make_record(L"x", "y", false, false);
+    CHECK(!ntfs::is_zeroed_slot(real.data(), real.size()));
+    CHECK(ntfs::looks_like_file_record(real.data(), real.size()));
+
+    // A single non-zero byte anywhere means it is not a clean empty slot.
+    real.assign(1024, 0);
+    real[700] = 0x01;
+    CHECK(!ntfs::is_zeroed_slot(real.data(), real.size()));
+    CHECK(ntfs::is_zeroed_slot(nullptr, 1024) == false);
+}

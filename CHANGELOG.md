@@ -4,6 +4,40 @@ All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] — 2026-12-13
+
+### Fixed
+
+- Release archive now bundles the complete corresponding source alongside
+  `diskreco.exe`: `src/`, `CMakeLists.txt`, `CMakePresets.json`, `cmake/`,
+  `scripts/`, `tests/`, AGENTS.md and editor config. Previously the ZIP carried
+  only the binary and documentation, which did not satisfy AGPL-3.0 §6 or the
+  project's own `LEGAL_COMPLIANCE.md` §3.1 checklist. Build trees, development
+  artifacts and the `package/` directory remain excluded.
+- Release binaries no longer force a UAC elevation prompt on every launch.
+  The `/MANIFESTUAC:requireAdministrator` link option contradicted the tool's
+  own design (only raw-device access needs elevation; image files do not) and
+  made double-clicked launches on Windows 10/11 flash and disappear behind
+  UAC/SmartScreen. All builds are now `asInvoker`; elevation is requested only
+  when the user explicitly right-clicks "Run as administrator", and `disk_open`
+  already reports a clear error when a physical drive is opened unelevated.
+- A no-argument interactive launch now prints the help text and waits for
+  Enter instead of exiting immediately, so double-clicked console windows stay
+  readable. Scripted and CI invocations pass arguments and are unaffected.
+
+### Changed
+
+- Image-level CLI tests are no longer restricted to development builds. With
+  elevation no longer mandatory, the XP release binary runs the same 8 integration
+  tests as `dev-x86`, covering the actual distributable executable.
+- NTFS scans now distinguish zeroed, unallocated MFT slots from genuinely
+  corrupt records. Preallocated empty slots are counted separately (`empty
+  slots`) and no longer reported as corruption or counted toward the
+  consecutive-read-failure guard, which could otherwise abort scans of volumes
+  with large preallocated MFTs. Added `ntfs::is_zeroed_slot`, a unit test, and
+  an integration assertion on the synthetic NTFS image (28 empty slots,
+  0 corrupt records). Recovery results are unchanged.
+
 ## [0.1.0] — 2026-12-12
 
 First development snapshot. This is **not** a production release; real-media

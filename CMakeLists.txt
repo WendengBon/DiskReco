@@ -150,12 +150,12 @@ set_target_properties(diskreco_cli PROPERTIES
     DEBUG_POSTFIX "")
 
 target_link_libraries(diskreco_cli PRIVATE diskreco_core)
-# Raw device access needs administrator rights on release builds.  Development
-# binaries stay asInvoker so tests and image work do not require elevation.
-if(NOT DISKRECO_DEV_BUILD)
-    target_link_options(diskreco_cli PRIVATE
-        "/MANIFESTUAC:level='requireAdministrator' uiAccess='false'")
-endif()
+# All builds run asInvoker.  Only raw-device access needs elevation, and that
+# is checked at runtime by disk_open(), which emits a clear error when the
+# caller lacks the required rights.  A mandatory requireAdministrator manifest
+# forced UAC / SmartScreen on *every* launch (including --help and image-only
+# work) and prevented non-elevated CLI tests on Windows 10/11.  Users who need
+# a physical drive should right-click -> "Run as administrator".
 
 # ---------------------------------------------------------------------------
 # Tests (run on a modern host; XP smoke testing is manual, see docs/xp-smoke-test.md)
@@ -182,13 +182,12 @@ target_link_options(diskreco_tests PRIVATE /SUBSYSTEM:CONSOLE)
 
 add_test(NAME diskreco_unit_tests COMMAND diskreco_tests)
 
-# Optional image-level integration tests.  They invoke the CLI, which on the
-# XP build requests administrator rights and therefore cannot be launched by a
-# non-elevated CTest / CI process.  Run them against the dev build; XP release
-# behavior is covered by docs/xp-smoke-test.md.
+# Image-level integration tests exercise the actual CLI.  All builds are
+# asInvoker now, so these run in the XP configuration as well as dev, giving
+# the distributable binary the same coverage.  Physical-drive behaviour still
+# requires manual validation (docs/xp-smoke-test.md).
 set(DISKRECO_FAT16_FIXTURE "${CMAKE_CURRENT_SOURCE_DIR}/tests/images/fat16-deleted.img")
 set(DISKRECO_NTFS_FIXTURE "${CMAKE_CURRENT_SOURCE_DIR}/tests/images/ntfs-deleted.img")
-if(DISKRECO_DEV_BUILD)
 if(EXISTS "${DISKRECO_FAT16_FIXTURE}")
     add_test(NAME diskreco_cli_info_fat16
         COMMAND diskreco_cli info --partition 1 "${DISKRECO_FAT16_FIXTURE}")
@@ -222,6 +221,12 @@ if(EXISTS "${DISKRECO_NTFS_FIXTURE}")
         COMMAND diskreco_cli scan "${DISKRECO_NTFS_FIXTURE}")
     set_tests_properties(diskreco_cli_scan_ntfs PROPERTIES
         PASS_REGULAR_EXPRESSION "deleted\\.dat")
+    # The NTFS fixture preallocates 32 MFT slots but writes only 4 records;
+    # the other 28 are zeroed and must be reported as empty (not corrupt).
+    add_test(NAME diskreco_cli_scan_ntfs_empty_slots
+        COMMAND diskreco_cli scan "${DISKRECO_NTFS_FIXTURE}")
+    set_tests_properties(diskreco_cli_scan_ntfs_empty_slots PROPERTIES
+        PASS_REGULAR_EXPRESSION "empty slots: 28, corrupt records: 0")
     add_test(NAME diskreco_cli_recover_ntfs
         COMMAND diskreco_cli recover
                 --output "${CMAKE_CURRENT_BINARY_DIR}/test-output/ntfs"
@@ -229,7 +234,6 @@ if(EXISTS "${DISKRECO_NTFS_FIXTURE}")
     set_tests_properties(diskreco_cli_recover_ntfs PROPERTIES
         PASS_REGULAR_EXPRESSION "Recovered: 1")
 endif()
-endif()  # DISKRECO_DEV_BUILD
 
 # ---------------------------------------------------------------------------
 # Install / package payload required by AGPL-3.0 section 6
@@ -255,6 +259,24 @@ install(FILES
     docs/ARCHITECTURE.md
     docs/xp-smoke-test.md
     DESTINATION docs)
+
+# AGPL-3.0 section 6: a binary distribution must be accompanied by the complete
+# "corresponding source" (including the scripts that control the build).  Ship a
+# single self-contained archive with the binary and its exact source tree so the
+# correspondence is unambiguous.  This also satisfies the source-package
+# checklist in docs/LEGAL_COMPLIANCE.md section 3.1.  Development artifacts,
+# build trees and the package directory are never part of the source payload.
+install(FILES
+    CMakeLists.txt
+    CMakePresets.json
+    AGENTS.md
+    .clangd
+    .gitattributes
+    .gitignore
+    DESTINATION .)
+install(DIRECTORY src cmake scripts tests DESTINATION .
+    PATTERN "__pycache__" EXCLUDE
+    PATTERN "*.pyc" EXCLUDE)
 
 set(CPACK_PACKAGE_NAME "DiskReco")
 set(CPACK_PACKAGE_VENDOR "DiskReco contributors")

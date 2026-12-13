@@ -124,7 +124,14 @@ bool scan_deleted(const Volume& volume, const ScanOptions& options,
 
         FileRecord record;
         std::string record_error;
-        if (!volume.read_record(index, record, record_error)) {
+        bool empty_slot = false;
+        if (!volume.read_record(index, record, record_error, &empty_slot)) {
+            if (empty_slot) {
+                ++stats.empty_slots;
+                // Preallocated/zeroed slots are normal on NTFS. They are not
+                // corruption and must not trip the consecutive-failure guard.
+                continue;
+            }
             ++stats.corrupt_records;
             ++consecutive_failures;
             if (consecutive_failures > kMaxConsecutiveReadFailures) {
@@ -222,6 +229,10 @@ bool scan_deleted(const Volume& volume, const ScanOptions& options,
 
     if (options.progress != nullptr && !stats.cancelled) {
         options.progress(end - start, end - start);
+    }
+    if (stats.empty_slots != 0) {
+        warnings.push_back("Skipped " + std::to_string(stats.empty_slots) +
+                           " empty, unallocated $MFT slot(s) (normal on NTFS).");
     }
     if (stats.corrupt_records != 0) {
         warnings.push_back("Skipped " + std::to_string(stats.corrupt_records) +

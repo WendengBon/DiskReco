@@ -416,6 +416,7 @@ void print_ntfs_entries(const std::vector<ntfs::DeletedEntry>& entries,
     }
     console::write_out(L"\nDeleted records: " + std::to_wstring(stats.records_deleted) +
                        L", reported: " + std::to_wstring(entries.size()) +
+                       L", empty slots: " + std::to_wstring(stats.empty_slots) +
                        L", corrupt records: " + std::to_wstring(stats.corrupt_records) +
                        L"\n");
 }
