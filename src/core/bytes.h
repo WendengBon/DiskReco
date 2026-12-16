@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Little-endian accessors for on-disk structures.  All accessors are bounds
-// checked by the caller: they take a pointer to an already validated buffer.
+// Little-endian on-disk accessors.
 
 #pragma once
 

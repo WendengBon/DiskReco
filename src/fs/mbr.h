@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// MBR and extended-partition (EBR) parsing.  GPT is detected and reported but
-// not parsed: DiskReco targets the MBR-era media that Windows XP can boot from.
+// MBR and EBR partition table parsing.
 
 #pragma once
 

@@ -153,8 +153,6 @@ std::wstring limit_path_length(const std::wstring& relative_path,
         return parts[0];
     }
 
-    // Keep the leaf name: it carries the extension and is the most useful part
-    // of the path.  Shorten parent components to fit the remaining budget.
     std::wstring leaf = parts.back();
     if (leaf.size() > budget - 1) {
         leaf.resize(budget - 1);

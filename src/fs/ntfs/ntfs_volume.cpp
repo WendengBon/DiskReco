@@ -70,7 +70,6 @@ bool read_runs(BlockReader& reader, const std::vector<Run>& runs,
                 return false;
             }
         }
-        // Sparse regions remain zero from out.assign().
         written += chunk;
         position += chunk;
     }

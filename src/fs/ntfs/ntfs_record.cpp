@@ -108,8 +108,6 @@ bool parse_data_attribute(const uint8_t* attribute, size_t attribute_length,
     const uint64_t covered = start_vcn + total_clusters(out.runs);
     out.runs_complete = covered > last_vcn;
     if (!out.runs_complete && (flags & 0x0001) == 0) {
-        // A truncated runlist is still usable for the clusters that are mapped;
-        // the scan marks the file as partially recoverable.
     }
     return true;
 }

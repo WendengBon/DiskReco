@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// FAT directory entries, including long-file-name (VFAT) assembly.
+// FAT directory entry and VFAT long-name parsing.
 
 #pragma once
 
@@ -30,8 +29,7 @@ struct DirEntry {
 bool parse_directory(const uint8_t* data, size_t length,
                      std::vector<DirEntry>& entries, std::string& error);
 
-// VFAT short-name checksum used to associate long-name entries with their
-// short entry.
+// VFAT short-name checksum.
 uint8_t short_name_checksum(const uint8_t short_name[11]);
 
 bool is_dot_entry(const DirEntry& entry);

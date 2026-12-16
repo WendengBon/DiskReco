@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Walks FAT directories looking for entries whose first name byte is 0xE5.
+// FAT deleted-entry scan.
 
 #pragma once
 

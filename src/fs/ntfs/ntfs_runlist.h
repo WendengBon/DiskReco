@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// NTFS data run decoding.  A runlist maps a virtual cluster number (VCN) range
-// to a logical cluster number (LCN), or marks it sparse.
+// NTFS data run decoding.
 
 #pragma once
 
@@ -22,8 +20,7 @@ struct Run {
     uint64_t vcn_end() const { return vcn + clusters; }
 };
 
-// Decodes a runlist following an NTFS non-resident attribute header.
-// Returns false on structural errors.  A zero header is the terminator.
+// Decodes a runlist; false on structural errors.
 bool decode_runlist(const uint8_t* data, size_t length, uint64_t start_vcn,
                     std::vector<Run>& runs, std::string& error);
 

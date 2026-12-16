@@ -1,17 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 DiskReco contributors
-#
-# Build the only distributable configuration: Windows XP SP3 x86.
-#
-# Visual Studio 2022's vcvarsall.bat does NOT accept "x86_xp".  The XP toolset
-# is selected by combining:
-#   * v141 compiler (14.16) via  vcvarsall x86 -vcvars_ver=14.16
-#   * Windows SDK 7.1A headers/libs
-#   * the static UCRT from Windows 10 SDK 10.0.10240.0
-#   * _USING_V110_SDK71_ and /SUBSYSTEM:CONSOLE,5.01
-#
-# scripts/build-xp.ps1 performs all of that and locates Ninja, which ships with
-# Visual Studio's CMake component.
+# Build the Windows XP SP3 x86 release.
 
 [CmdletBinding()]
 param(
@@ -96,7 +85,6 @@ Expected location: C:\Program Files (x86)\Microsoft SDKs\Windows\v7.1A
 }
 
 # --- Static UCRT used by the XP toolset -----------------------------------
-# Microsoft.Cpp.Common.props hardcodes 10.0.10240.0 for the 7.1A toolset.
 $kitsRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10'
 $ucrtVersion = '10.0.10240.0'
 $ucrtInc = Join-Path $kitsRoot "Include\$ucrtVersion\ucrt"
@@ -159,7 +147,6 @@ Write-Host "Ninja         : $ninjaPath"
 Write-Host "Preset        : $preset ($Configuration)"
 Write-Host ""
 
-# Keep PATH set before vcvarsall; %PATH% expands before "call" otherwise.
 $commands = @(
     "set `"PATH=$ninjaDir;%PATH%`"",
     "call `"$vcvars`" x86 -vcvars_ver=14.16",

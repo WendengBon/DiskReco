@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Read-only NTFS volume view: boot sector, $MFT runlist, record access and
-// stream reads.
+// Read-only NTFS volume access.
 
 #pragma once
 
@@ -29,9 +27,7 @@ public:
     const std::vector<Run>& mft_runs() const { return mft_runs_; }
     const std::vector<std::string>& warnings() const { return warnings_; }
 
-    // When is_empty_slot is non-null it is set to true if the on-disk record is
-    // entirely zero (an unallocated/preallocated MFT slot), as opposed to a
-    // record that starts with FILE magic but fails validation (real corruption).
+// Sets `is_empty_slot` for an all-zero MFT slot.
     bool read_record(uint64_t index, FileRecord& out, std::string& error,
                      bool* is_empty_slot = nullptr) const;
 

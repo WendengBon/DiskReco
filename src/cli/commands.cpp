@@ -157,8 +157,6 @@ bool Source::open(const Options& options, std::string& error) {
                       format_bytes(size_).c_str());
         partition_description_ = description;
     } else {
-        // Probe the whole source first.  A superfloppy (filesystem at sector 0)
-        // needs no partition selection.
         WindowReader root(*disk_reader_, 0, disk_info_.size);
         FileSystemProbe root_probe;
         std::string probe_error;
@@ -583,8 +581,7 @@ bool check_output_location(const Source& source, const Options& options,
     return true;
 }
 
-// Returns the deepest existing ancestor of `path`.  Used to check the target
-// volume before creating a single directory on a possibly-source disk.
+// Returns the deepest existing ancestor of `path`.
 std::wstring nearest_existing_path(const std::wstring& path) {
     wchar_t absolute[32768];
     const DWORD length = ::GetFullPathNameW(path.c_str(),
@@ -622,8 +619,7 @@ std::wstring canonical_path(const std::wstring& path) {
     return absolute;
 }
 
-// Reports are written with CREATE_ALWAYS.  Make sure the report can never be
-// the source image itself, and (for raw devices) never on the source disk.
+// Report path must not be the source.
 bool check_report_location(const Source& source, const Options& options,
                            std::string& error) {
     if (options.report.empty()) {
@@ -661,8 +657,6 @@ int command_recover(const Options& options) {
         return 1;
     }
 
-    // Check the target volume before creating any directory, so a refusal
-    // cannot write even an empty directory to the source disk.
     if (!check_output_location(source, options,
                                nearest_existing_path(options.output), error)) {
         console::write_err(L"error: " + utf::widen(error) + L"\n");

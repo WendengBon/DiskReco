@@ -37,9 +37,7 @@ bool matches(const uint8_t* data, size_t length, const Signature& signature) {
            std::memcmp(data, signature.magic, signature.magic_length) == 0;
 }
 
-// Finds the end offset for a file whose signature starts at `start`.
-// `limit` is the furthest byte this carver may examine (source end or
-// start + max_file_size).  Returns false only on I/O failure.
+// Returns the end offset of the carved file at `start`; false on I/O failure.
 bool find_end(BlockReader& reader, const Signature& signature, uint64_t start,
               uint64_t limit, uint64_t& end, bool& truncated, std::string& error) {
     truncated = false;
@@ -89,7 +87,6 @@ bool find_end(BlockReader& reader, const Signature& signature, uint64_t start,
                 if (i + 5 <= haystack.size() &&
                     std::memcmp(haystack.data() + i, "%%EOF", 5) == 0) {
                     end = absolute + 5;
-                    // Consume a trailing CRLF or LF if present.
                     uint8_t tail[2] = {};
                     const uint64_t remaining = limit - end;
                     if (remaining >= 1 &&
@@ -109,7 +106,6 @@ bool find_end(BlockReader& reader, const Signature& signature, uint64_t start,
                     uint8_t eocd[22] = {};
                     if (absolute + 22 > limit ||
                         !reader.read(absolute, eocd, sizeof(eocd), error)) {
-                        // Truncated EOCD: fall back to the end of the scanned area.
                         end = limit;
                         truncated = true;
                         return true;
@@ -126,7 +122,6 @@ bool find_end(BlockReader& reader, const Signature& signature, uint64_t start,
             }
         }
 
-        // Keep enough trailing bytes to detect a marker split across chunks.
         const size_t keep = std::min(signature.end_marker_length, haystack.size());
         carry.assign(haystack.end() - static_cast<std::ptrdiff_t>(keep), haystack.end());
         position += want;

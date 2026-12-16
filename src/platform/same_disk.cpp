@@ -1,13 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// "Do not write recovered data back onto the disk being recovered."
-//
-// A raw device path identifies a physical drive or a volume.  The output
-// directory lives on a volume; IOCTL_STORAGE_GET_DEVICE_NUMBER maps either one
-// to the physical drive that backs it.  If the numbers match, recovery would
-// overwrite the very data it is reading (or the filesystem metadata it depends
-// on).
+// Physical-drive check for source and output paths.
 
 #include "platform/same_disk.h"
 
@@ -67,8 +60,6 @@ SameDisk compare_output_disk(const std::wstring& source_path,
 
     uint32_t source_drive = 0;
     if (!query_device_number(source_path, source_drive, detail)) {
-        // Access-denied on a physical drive is the common fallback; the path
-        // itself still contains the drive number.
         uint32_t parsed = 0;
         if (!physical_drive_number_from_path(source_path, parsed)) {
             return SameDisk::Unknown;

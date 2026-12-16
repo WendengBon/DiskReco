@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Machine-readable reports (UTF-8 JSON).  Reports contain user paths and result
-// metadata only; they must never include build-tree or source-repository paths.
+// JSON report generation.
 
 #pragma once
 

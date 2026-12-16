@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// NTFS 3.1 boot sector (the format used by Windows XP, Vista, 7 and later).
+// NTFS 3.1 boot sector parsing.
 
 #pragma once
 

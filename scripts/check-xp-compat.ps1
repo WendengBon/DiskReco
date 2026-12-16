@@ -1,10 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 DiskReco contributors
-#
-# Static checks for the Windows XP API surface.
-#
-# This is a guard rail, not a proof. Always run the XP smoke test on a real
-# Windows XP SP3 machine before publishing a release.
+# Static Windows XP API checks.
 
 [CmdletBinding()]
 param(

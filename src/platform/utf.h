@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Narrow/wide string conversion.  Requirements are deliberately modest:
-//   * UTF-16LE names come from untrusted filesystem metadata and must never
-//     throw or read out of bounds;
-//   * output paths are built as UTF-16 for the Win32 W APIs;
-//   * reports are UTF-8.
+// UTF-8/UTF-16 conversion helpers.
 
 #pragma once
 
@@ -18,8 +13,7 @@ namespace diskreco::utf {
 std::string narrow(const std::wstring& text);
 std::wstring widen(const std::string& text);
 
-// Decodes `byte_length` bytes of little-endian UTF-16.  Unpaired surrogates are
-// replaced with U+FFFD so a corrupt name cannot break path construction.
+// Decodes UTF-16LE, replacing unpaired surrogates with U+FFFD.
 std::wstring utf16le_to_wstring(const uint8_t* data, size_t byte_length);
 
 // Same, but encoded as UTF-8.

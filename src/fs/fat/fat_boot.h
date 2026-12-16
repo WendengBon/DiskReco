@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// FAT12/16/32 BIOS parameter block parsing.
+// FAT12/16/32 boot sector parsing.
 
 #pragma once
 

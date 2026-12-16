@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Console output helper.  Windows XP's console does not reliably render UTF-8,
-// so interactive output goes through WriteConsoleW; redirected output is UTF-8.
+// Console output helpers.
 
 #pragma once
 

@@ -89,7 +89,6 @@ std::vector<uint8_t> make_record(const std::wstring& name,
     bytes::put_le32(record.data() + 0x18, static_cast<uint32_t>(used));
     bytes::put_le32(record.data() + 0x1C, static_cast<uint32_t>(record.size()));
 
-    // Build the update sequence array last: it depends on the final bytes.
     bytes::put_le16(record.data() + 0x30, 0x0001);
     for (size_t sector = 0; sector < record.size() / 512; ++sector) {
         uint8_t* trailer = record.data() + (sector + 1) * 512 - 2;
@@ -168,7 +167,6 @@ TEST(ntfs_zeroed_slot_is_empty_not_corrupt) {
     CHECK(!ntfs::is_zeroed_slot(real.data(), real.size()));
     CHECK(ntfs::looks_like_file_record(real.data(), real.size()));
 
-    // A single non-zero byte anywhere means it is not a clean empty slot.
     real.assign(1024, 0);
     real[700] = 0x01;
     CHECK(!ntfs::is_zeroed_slot(real.data(), real.size()));

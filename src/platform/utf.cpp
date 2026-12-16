@@ -61,7 +61,6 @@ std::wstring utf16le_to_wstring(const uint8_t* data, size_t byte_length) {
                                      static_cast<uint16_t>(
                                          static_cast<uint16_t>(data[2 * (i + 1) + 1]) << 8);
                 if (low >= 0xDC00 && low <= 0xDFFF) {
-                    // The host wchar_t is 16-bit on Windows; keep the pair intact.
                     out.push_back(static_cast<wchar_t>(unit));
                     out.push_back(static_cast<wchar_t>(low));
                     ++i;

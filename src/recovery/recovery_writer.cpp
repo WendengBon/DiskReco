@@ -122,12 +122,9 @@ bool Writer::open(const std::wstring& root, std::string& error) {
         return false;
     }
 
-    // Create every missing component, not just the leaf: CTest and users often
-    // pass .../test-output/fat16 where test-output does not exist yet.
     std::wstring current;
     size_t start = 0;
     if (root_.rfind(L"\\\\", 0) == 0) {
-        // UNC: keep \\server\share as the root and create components after it.
         const size_t server = root_.find(L'\\', 2);
         if (server == std::wstring::npos) {
             error = "Invalid UNC output path.";
@@ -146,8 +143,6 @@ bool Writer::open(const std::wstring& root, std::string& error) {
             current += L'\\';
             start = 3;
         } else {
-            // A drive-relative path was normalized by GetFullPathNameW, but be
-            // defensive: "C:" alone is not a directory we can write to.
             error = "The output path must include a directory.";
             return false;
         }

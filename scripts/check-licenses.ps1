@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 DiskReco contributors
-#
-# Lightweight license guard for a repository that intentionally has no external
-# dependencies. This is not a substitute for legal review.
+# License guard.
 
 [CmdletBinding()]
 param()
@@ -44,8 +42,6 @@ foreach ($root in $sourceRoots) {
     }
 }
 
-# Catch accidental incompatible license headers in code (documentation may
-# legitimately discuss GPL-2.0 compatibility).
 $incompatible = @('SPDX-License-Identifier: GPL-2.0', 'SPDX-License-Identifier: GPL-2.0-only')
 foreach ($root in $sourceRoots) {
     $path = Join-Path $repoRoot $root

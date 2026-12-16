@@ -14,7 +14,6 @@ namespace {
 constexpr size_t kBootSectorSize = 512;
 
 bool plausible_jump(const uint8_t* data) {
-    // 0xEB xx 0x90 (short jump + NOP) or 0xE9 xx xx (near jump).
     return data[0] == 0xEB || data[0] == 0xE9;
 }
 
@@ -135,9 +134,6 @@ bool parse_boot_sector(const uint8_t* data, size_t length, BootSector& out,
         return false;
     }
 
-    // Microsoft's cluster-count thresholds.  The BPB's own FAT size fields are
-    // not reliable enough on their own: damaged media often has mismatched
-    // FAT16/FAT32 fields.
     if (clusters < 4085) {
         boot.type = FatType::Fat12;
     } else if (clusters < 65525) {

@@ -94,8 +94,6 @@ bool decode_runlist(const uint8_t* data, size_t length, uint64_t start_vcn,
         return false;
     }
     if (!terminated && position == length) {
-        // Some writers omit the terminator when the attribute ends exactly at
-        // the last run.  Accept that, but only if at least one run was decoded.
         if (runs.empty()) {
             error = "unterminated empty runlist";
             return false;

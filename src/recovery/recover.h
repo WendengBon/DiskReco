@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Recovery drivers: turn scanned NTFS/FAT entries or carved candidates into
-// files under a Writer.
+// Recovery drivers for parsed entries and carved candidates.
 
 #pragma once
 

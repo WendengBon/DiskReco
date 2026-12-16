@@ -14,10 +14,7 @@ enum class SameDisk {
     Unknown     // Could not determine; caller should warn and require an explicit flag.
 };
 
-// Compares the physical drive that hosts `output_directory` with the physical
-// drive referenced by `source_path`.  Only meaningful for raw device sources:
-// recovering from an image file to any directory is fine, including the same
-// disk that stores the image.
+// True when `output_directory` and `source_path` share a physical drive.
 SameDisk compare_output_disk(const std::wstring& source_path,
                              const std::wstring& output_directory,
                              std::wstring& detail);

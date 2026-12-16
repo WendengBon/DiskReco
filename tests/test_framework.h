@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Minimal test harness.  No external test framework: the XP toolchain is old
-// enough that fewer moving parts is a feature.
+// Minimal test harness.
 
 #pragma once
 

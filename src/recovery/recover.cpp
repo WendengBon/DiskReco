@@ -31,10 +31,6 @@ void mark_skipped(std::vector<Record>& records, Record record,
     ++stats.files_skipped;
 }
 
-// FAT32 clears the high 16 bits of the first cluster when a file is deleted.
-// Low 16 bits are the high-confidence answer; when they do not look like the
-// expected file type, --fat32-deep tests bounded high-word candidates and
-// accepts only one whose first cluster matches the extension signature.
 uint32_t choose_fat_first_cluster(fat::Volume& volume,
                                   const fat::DeletedEntry& entry, bool deep,
                                   std::string& issue) {

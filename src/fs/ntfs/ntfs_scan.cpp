@@ -128,8 +128,6 @@ bool scan_deleted(const Volume& volume, const ScanOptions& options,
         if (!volume.read_record(index, record, record_error, &empty_slot)) {
             if (empty_slot) {
                 ++stats.empty_slots;
-                // Preallocated/zeroed slots are normal on NTFS. They are not
-                // corruption and must not trip the consecutive-failure guard.
                 continue;
             }
             ++stats.corrupt_records;

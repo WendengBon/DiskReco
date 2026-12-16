@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Overflow-checked arithmetic for offsets derived from untrusted on-disk
-// metadata.  A corrupt filesystem must never turn an offset calculation into a
-// wrap-around read.
+// Overflow-checked arithmetic helpers.
 
 #pragma once
 

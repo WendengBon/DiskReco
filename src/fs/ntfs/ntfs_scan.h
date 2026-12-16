@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Enumerates deleted NTFS file records and reconstructs their paths from the
-// surviving $FILE_NAME parent references.  Deleted records are not reachable
-// from the directory index, so the $MFT is scanned linearly.
+// Deleted NTFS record scan.
 
 #pragma once
 
@@ -54,8 +51,7 @@ bool scan_deleted(const Volume& volume, const ScanOptions& options,
                   std::vector<DeletedEntry>& entries, ScanStats& stats,
                   std::string& error, std::vector<std::string>& warnings);
 
-// Reconstructs a path by walking parent references.  Never throws and always
-// produces a printable path, using "?orphan-<n>" markers when metadata is gone.
+// Reconstructs a printable path via parent references.
 std::wstring resolve_path(const Volume& volume, uint64_t record_index,
                           const FileName& name, uint32_t max_depth = 64);
 

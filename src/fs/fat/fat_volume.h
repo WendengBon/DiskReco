@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Read-only FAT12/16/32 volume access: FAT lookups, cluster chains, directories
-// and file ranges.
+// Read-only FAT12/16/32 volume access.
 
 #pragma once
 
@@ -63,9 +61,7 @@ private:
     mutable uint64_t fat_cache_offset_ = UINT64_MAX;
 };
 
-// Returns true when the leading bytes of `data` match the signature implied by
-// `file_name`'s extension.  Used only to rank recovery candidates, never to
-// reject a file outright.
+// Checks `data` against the signature implied by `file_name`'s extension.
 bool content_matches_extension(const std::wstring& file_name,
                                const uint8_t* data, size_t length);
 

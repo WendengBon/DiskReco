@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Filesystem parsers read through BlockReader rather than touching Win32
-// directly.  This keeps them testable with in-memory images and lets a
-// partition be presented as a zero-based address space.
+// Block device abstraction for filesystem parsers.
 
 #pragma once
 
@@ -24,8 +21,7 @@ public:
     virtual uint64_t size() const = 0;
     virtual uint32_t sector_size() const = 0;
 
-    // Reads exactly `length` bytes.  Returns false and sets `error` on failure;
-    // partial reads are never reported as success.
+// Reads exactly `length` bytes; false and sets `error` on failure.
     virtual bool read(uint64_t offset, void* buffer, size_t length,
                       std::string& error) = 0;
 

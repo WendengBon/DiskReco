@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Filesystem probing at a given offset (a partition start or a whole-volume
-// image).
+// Filesystem probing at a given offset.
 
 #pragma once
 

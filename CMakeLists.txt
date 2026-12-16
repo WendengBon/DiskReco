@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 DiskReco contributors
-#
-# DiskReco builds as a 32-bit Windows XP SP3 console application.
-# The XP build is the only distributable build; see AGENTS.md.
+# 32-bit Windows XP SP3 console application.
 
 cmake_minimum_required(VERSION 3.21)
 
@@ -11,7 +9,7 @@ project(DiskReco
     DESCRIPTION "Read-only NTFS/FAT deleted-file recovery for Windows XP SP3 and later"
     LANGUAGES CXX)
 
-cmake_policy(SET CMP0091 NEW)  # MSVC runtime selection via CMAKE_MSVC_RUNTIME_LIBRARY
+cmake_policy(SET CMP0091 NEW)
 
 if(NOT WIN32)
     message(FATAL_ERROR "DiskReco targets Windows only.")
@@ -47,8 +45,6 @@ if(DISKRECO_DEV_BUILD)
     set(DISKRECO_BUILD_LABEL "development build - not XP-compatible - do not distribute")
     add_compile_definitions(DISKRECO_DEV_BUILD=1)
 else()
-    # v141 is the last toolset with official XP targeting support.  MSVC 19.16
-    # is the v141 compiler shipped with the v141_xp toolset.
     if(NOT MSVC_VERSION EQUAL 1916)
         message(FATAL_ERROR
             "The XP build requires the v141_xp toolset (MSVC 19.16), but this "
@@ -73,11 +69,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Static CRT: XP machines do not necessarily have a redistributable installed,
-# and the portable release is a single executable.
+# Static CRT.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-# /utf-8 keeps UTF-8 source literals and execution charset consistent.
 add_compile_options(/utf-8 /permissive- /Zc:__cplusplus /EHsc)
 add_compile_definitions(
     UNICODE
@@ -96,9 +90,6 @@ else()
     add_compile_options(/W4)
 endif()
 
-# /SUBSYSTEM:CONSOLE,5.01 stamps the image's minimum OS/subsystem version as
-# Windows XP.  The v141_xp toolset supplies the matching CRT and import
-# libraries; a modern CRT may link but will not load on XP.
 add_link_options(/SUBSYSTEM:CONSOLE,5.01 /OPT:REF /OPT:ICF /INCREMENTAL:NO
                  /DYNAMICBASE /NXCOMPAT)
 
@@ -150,13 +141,6 @@ set_target_properties(diskreco_cli PROPERTIES
     DEBUG_POSTFIX "")
 
 target_link_libraries(diskreco_cli PRIVATE diskreco_core)
-# All builds run asInvoker.  Only raw-device access needs elevation, and that
-# is checked at runtime by disk_open(), which emits a clear error when the
-# caller lacks the required rights.  A mandatory requireAdministrator manifest
-# forced UAC / SmartScreen on *every* launch (including --help and image-only
-# work) and prevented non-elevated CLI tests on Windows 10/11.  Users who need
-# a physical drive should right-click -> "Run as administrator".
-
 # ---------------------------------------------------------------------------
 # Tests (run on a modern host; XP smoke testing is manual, see docs/xp-smoke-test.md)
 # ---------------------------------------------------------------------------
@@ -176,16 +160,10 @@ add_executable(diskreco_tests
 
 target_link_libraries(diskreco_tests PRIVATE diskreco_core)
 target_include_directories(diskreco_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
-# Unit tests are host tools.  They still build with the selected toolset so the
-# same C++ dialect is exercised, but they are never packaged.
 target_link_options(diskreco_tests PRIVATE /SUBSYSTEM:CONSOLE)
 
 add_test(NAME diskreco_unit_tests COMMAND diskreco_tests)
 
-# Image-level integration tests exercise the actual CLI.  All builds are
-# asInvoker now, so these run in the XP configuration as well as dev, giving
-# the distributable binary the same coverage.  Physical-drive behaviour still
-# requires manual validation (docs/xp-smoke-test.md).
 set(DISKRECO_FAT16_FIXTURE "${CMAKE_CURRENT_SOURCE_DIR}/tests/images/fat16-deleted.img")
 set(DISKRECO_NTFS_FIXTURE "${CMAKE_CURRENT_SOURCE_DIR}/tests/images/ntfs-deleted.img")
 if(EXISTS "${DISKRECO_FAT16_FIXTURE}")
@@ -221,8 +199,6 @@ if(EXISTS "${DISKRECO_NTFS_FIXTURE}")
         COMMAND diskreco_cli scan "${DISKRECO_NTFS_FIXTURE}")
     set_tests_properties(diskreco_cli_scan_ntfs PROPERTIES
         PASS_REGULAR_EXPRESSION "deleted\\.dat")
-    # The NTFS fixture preallocates 32 MFT slots but writes only 4 records;
-    # the other 28 are zeroed and must be reported as empty (not corrupt).
     add_test(NAME diskreco_cli_scan_ntfs_empty_slots
         COMMAND diskreco_cli scan "${DISKRECO_NTFS_FIXTURE}")
     set_tests_properties(diskreco_cli_scan_ntfs_empty_slots PROPERTIES
@@ -239,7 +215,6 @@ endif()
 # Install / package payload required by AGPL-3.0 section 6
 # ---------------------------------------------------------------------------
 if(DISKRECO_DEV_BUILD)
-    # Development binaries must never end up in an install/package tree.
     message(STATUS "Development build: the CLI target will not be installed.")
 else()
     install(TARGETS diskreco_cli RUNTIME DESTINATION .)
@@ -260,12 +235,7 @@ install(FILES
     docs/xp-smoke-test.md
     DESTINATION docs)
 
-# AGPL-3.0 section 6: a binary distribution must be accompanied by the complete
-# "corresponding source" (including the scripts that control the build).  Ship a
-# single self-contained archive with the binary and its exact source tree so the
-# correspondence is unambiguous.  This also satisfies the source-package
-# checklist in docs/LEGAL_COMPLIANCE.md section 3.1.  Development artifacts,
-# build trees and the package directory are never part of the source payload.
+# AGPL-3.0 section 6 source package payload.
 install(FILES
     CMakeLists.txt
     CMakePresets.json

@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Output writer for recovered data.  All writes are confined to a caller-chosen
-// root directory; names are sanitised, collisions get a numeric suffix, and
-// existing files are never overwritten (CREATE_NEW).
+// Output writer confined to a root directory.
 
 #pragma once
 
@@ -38,8 +35,7 @@ class Writer {
 public:
     Writer() = default;
 
-    // Creates the output root if necessary.  `root` must be a local path; it is
-    // converted to an absolute path before use.
+// Creates the output root if needed.
     bool open(const std::wstring& root, std::string& error);
     const std::wstring& root() const { return root_; }
 

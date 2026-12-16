@@ -302,8 +302,6 @@ bool Volume::locate_file(const DirEntry& entry, FileLocation& location,
     }
 
     if (location.clusters.size() < needed && saw_free) {
-        // Deleted files usually have their FAT chain cleared.  The data area is
-        // often still contiguous; read forward by the recorded size.
         if (location.clusters.size() != 1) {
             location.truncated = true;
             return true;

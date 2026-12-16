@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Signature carving with a static, compile-time registry.
-//
-// Deliberate design constraint: there is no dynamic plugin ABI.  A loadable
-// carver ABI would make the boundary between DiskReco and third-party modules
-// legally ambiguous and would also be impossible to audit on Windows XP.  New
-// formats are added as source and reviewed like any other code.
+// Signature carving with a static registry (no plugin ABI).
 
 #pragma once
 

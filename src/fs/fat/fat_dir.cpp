@@ -173,11 +173,7 @@ bool parse_directory(const uint8_t* data, size_t length,
             break;  // end of directory
         }
         if (raw[0] == 0xE5) {
-            // A deleted LFN entry has lost its sequence number and cannot be
-            // ordered reliably.  Discard any pending fragments.
             lfn_parts.clear();
-            // A deleted short entry is handled below, but its attribute byte is
-            // still valid; LFN entries themselves use attribute 0x0F.
             if (raw[11] == static_cast<uint8_t>(kAttrLongName)) {
                 continue;
             }

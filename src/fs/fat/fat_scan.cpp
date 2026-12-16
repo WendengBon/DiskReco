@@ -158,7 +158,6 @@ bool scan_deleted(Volume& volume, const ScanOptions& options,
                            " directory cluster loop(s).");
     }
     if (stats.entries_reported == 0) {
-        // Not an error: freshly formatted media legitimately has no deleted files.
     }
     return true;
 }

@@ -1,15 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// Thin, strictly read-only block device access.
-//
-// Invariants enforced by this layer:
-//   * the handle is opened with GENERIC_READ only; there is no write API;
-//   * a physical device is opened with FILE_SHARE_READ | FILE_SHARE_WRITE so
-//     the volume stays mounted and the user's system keeps working;
-//   * reads are split into sector-aligned requests and copied through a
-//     bounce buffer.  XP-era raw device I/O rejects unaligned offsets even for
-//     buffered handles, and filesystem parsers read arbitrary-sized records.
+// Read-only block device I/O.
 
 #pragma once
 
@@ -39,8 +30,7 @@ public:
     Disk(Disk&& other) noexcept;
     Disk& operator=(Disk&& other) noexcept;
 
-    // Opens an image file or a raw device path (for example
-    // "\\\\.\\PhysicalDrive0") read-only.  Never requests write access.
+// Opens an image file or raw device path read-only.
     static bool open_read_only(const std::wstring& path, Disk& out, std::string& error);
 
     bool read(uint64_t offset, void* buffer, size_t length, std::string& error) const;

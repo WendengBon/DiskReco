@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 DiskReco contributors
-//
-// NTFS file record ("FILE" record) parsing: update-sequence fixups, attribute
-// iteration, $FILE_NAME and $DATA/$ATTRIBUTE_LIST extraction.
+// NTFS file record parsing.
 
 #pragma once
 
@@ -68,21 +66,18 @@ struct FileRecord {
     const FileName* best_name() const;
 };
 
-// Applies the NTFS update sequence array (fixup) in place.  `record` must be
-// writable and `length` its full size.
+// Applies the NTFS update sequence array (fixup) in place.
 bool apply_update_sequence(uint8_t* record, size_t length, uint32_t sector_size,
                            std::string& error);
 
-// Parses a raw record, applying fixups to an internal copy.  `index` is the
-// record number in the MFT and is stored for reporting.
+// Parses a raw record into `index`.
 bool parse_file_record(const uint8_t* raw, size_t length, uint32_t sector_size,
                        uint64_t index, FileRecord& out, std::string& error);
 
 // True if `raw` starts with the FILE magic (before fixups).
 bool looks_like_file_record(const uint8_t* raw, size_t length);
 
-// True if the whole buffer is zero. NTFS preallocates MFT slots as zeroed
-// records; these are unallocated space, not corruption.
+// True if the whole buffer is zero.
 bool is_zeroed_slot(const uint8_t* raw, size_t length);
 
 }  // namespace diskreco::ntfs
